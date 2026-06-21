@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}فاتورة{% endblock %}</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 1cm;
+        }
+        body {
+            font-family: 'Amiri', 'Arial', sans-serif;
+            line-height: 1.5;
+            color: #333;
+            font-size: 10pt; /* Reduced from 11pt */
+        }
+        .container {
+            width: 100%;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #007bff;
+        }
+        .logo-container {
+            width: 20%;
+            text-align: center;
+        }
+        .logo {
+            max-width: 120px;
+            height: auto;
+        }
+        .company-details-ar, .company-details-en {
+            width: 40%;
+            font-size: 9pt;
+        }
+        .company-details-ar {
+            text-align: right;
+        }
+        .company-details-en {
+            text-align: left;
+        }
+        .company-details-ar h1, .company-details-en h1 {
+            color: #007bff;
+            margin: 0;
+            font-size: 16pt;
+            font-weight: bold;
+        }
+        .company-details-ar p, .company-details-en p {
+            margin: 2px 0;
+        }
+        .document-title {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .document-title h2 {
+            font-size: 20pt;
+            color: #333;
+            text-decoration: underline;
+            text-underline-offset: 8px;
+        }
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+        }
+        .info-section div {
+            width: 48%;
+        }
+        .info-section h3 {
+            color: #007bff;
+            font-size: 14pt;
+            margin-top: 0;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+        }
+        .info-section p {
+            margin: 4px 0;
+            font-size: 9pt; /* Reduced from 10pt */
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+        .items-table th, .items-table td {
+            border: 1px solid #dee2e6;
+            padding: 8px; /* Reduced from 10px */
+            text-align: right;
+        }
+        .items-table thead {
+            background-color: #007bff;
+            color: #fff;
+        }
+        .items-table th {
+            font-weight: bold;
+        }
+        .items-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .summary-section {
+            display: flex;
+            justify-content: flex-end;
+        }
+        .summary-table {
+            width: 50%;
+            border-collapse: collapse;
+        }
+        .summary-table td {
+            padding: 8px; /* Reduced from 10px */
+            border: 1px solid #dee2e6;
+        }
+        .summary-table .total-row td {
+            font-weight: bold;
+            font-size: 14pt;
+            background-color: #e9ecef;
+        }
+        .summary-table .paid-row td {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .summary-table .remaining-row td {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 15px;
+            border-top: 2px solid #007bff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center; /* Center items vertically */
+        }
+        .notes-section {
+            width: 70%;
+            text-align: right;
+            direction: rtl;
+        }
+        .notes-section h3 {
+            color: #dc3545; /* Red color for heading */
+            margin-top: 0;
+        }
+        .notes-section p, .notes-section div {
+            font-size: 9pt;
+            color: #8B0000; /* Dark red */
+        }
+        .qr-code {
+            width: 30%;
+            text-align: center;
+        }
+        .qr-code img {
+            max-width: 120px;
+            height: auto;
+        }
+        .qr-code p {
+            font-size: 8pt;
+            margin-top: 5px;
+        }
+        .final-thanks {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 10pt;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="company-details-ar">
+                <h1>{{ company_info.NAME }}</h1>
+                <p>{{ company_info.ADDRESS }}</p>
+                <p>الهاتف: {{ company_info.PHONE }}</p>
+                <p>البريد الإلكتروني: {{ company_info.EMAIL }}</p>
+            </div>
+            <div class="logo-container">
+                {% if logo_data_uri %}
+                    <img src="{{ logo_data_uri }}" alt="Company Logo" class="logo">
+                {% endif %}
+            </div>
+            <div class="company-details-en">
+                <h1>{{ company_info.NAME_EN }}</h1>
+                <p>{{ company_info.ADDRESS_EN }}</p>
+                <p>Phone: {{ company_info.PHONE }}</p>
+                <p>Email: {{ company_info.EMAIL }}</p>
+            </div>
+        </div>
+
+        {% block content %}
+        {% endblock %}
+
+        
+
+        <div class="footer">
+            <div class="notes-section">
+                <h3>ملاحظات هامة</h3>
+                <div>
+                    {% if important_notes %}
+                        {{ important_notes|safe }}
+                    {% else %}
+                        <p>لا توجد ملاحظات.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="qr-code">
+                {% if qr_code_base64 %}
+                    <img src="data:image/png;base64,{{ qr_code_base64 }}" alt="QR Code">
+                    <p>امسح الكود ضوئيًا للتحقق من المستند</p>
+                {% endif %}
+<p style="font-size: 10pt; color: #333; font-weight: bold;">شكرًا لتعاملكم مع {{ company_info.NAME }}.</p>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

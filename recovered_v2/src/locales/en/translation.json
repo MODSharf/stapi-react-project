@@ -1,0 +1,16 @@
+{
+  "schedule_calendar_title": "Studio Calendar",
+  "sessions_legend": "Sessions",
+  "deliveries_legend": "Deliveries",
+  "selected_date_label": "Date",
+  "delivery_label": "Delivery",
+  "client": "Client",
+  "photography_tab": "Photography",
+  "alerts_title": "Alerts",
+  "loading": "Loading...",
+  "alerts_none": "No alerts found.",
+  "status_filter_all": "All",
+  "status_filter_unread": "Unread",
+  "status_filter_read": "Read",
+  "view_details": "View Details"
+}

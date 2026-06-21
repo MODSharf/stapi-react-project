@@ -1,0 +1,177 @@
+{% extends "print/base_receipt_template.html" %}
+
+{% block title %}فاتورة جلسة تصوير{% endblock %}
+
+{% block content %}
+    <style>
+        body {
+            font-size: 9pt; /* Smaller base font size for this specific template */
+        }
+        .info-section {
+            margin-bottom: 10px; /* Reduced margin */
+            padding: 8px; /* Reduced padding */
+        }
+        .info-section p {
+            font-size: 8pt; /* Smaller font for info paragraphs */
+        }
+        .session-details {
+            margin-bottom: 10px; /* Reduced margin */
+            padding: 8px; /* Reduced padding */
+        }
+        .session-details-grid {
+            gap: 3px 10px; /* Reduced gap */
+            font-size: 8pt; /* Smaller font size for details */
+        }
+        .session-details-grid p {
+            margin: 1px 0;
+        }
+        .items-table {
+            margin-bottom: 10px; /* Reduced margin */
+        }
+        .items-table th, .items-table td {
+            padding: 4px; /* Reduced padding for payment table */
+            font-size: 8pt; /* Smaller font size for payment table */
+        }
+        .summary-section {
+            margin-top: 10px; /* Reduced margin */
+        }
+        .summary-table td {
+            padding: 5px; /* Reduced padding */
+            font-size: 8pt; /* Reduced font size */
+        }
+        .summary-table .total-row td {
+            font-size: 10pt; /* Reduced font size */
+        }
+        h3 {
+            font-size: 11pt !important; /* Smaller heading size */
+            padding-bottom: 2px !important;
+            margin-bottom: 3px !important;
+        }
+        h2 {
+            font-size: 14pt !important; /* Smaller document title */
+            margin-bottom: 8px !important;
+        }
+    </style>
+
+    <div class="document-title">
+        <h2>فاتورة جلسة تصوير</h2>
+    </div>
+
+    <div class="info-section">
+        <div class="invoice-details">
+            <h3>تفاصيل الفاتورة</h3>
+            <p><strong>رقم الفاتورة:</strong> {{ photo_session.receipt_number }}</p>
+            <p><strong>تاريخ الإصدار:</strong> {{ photo_session.created_at|date:"Y-m-d H:i" }}</p>
+            <p><strong>صدر عن:</strong> {{ photo_session.issued_by.username|default:"غير محدد" }}</p>
+        </div>
+        <div class="client-info">
+            <h3>تفاصيل العميل</h3>
+            <p><strong>اسم العميل:</strong> {{ photo_session.client.name }}</p>
+            <p><strong>رقم الهاتف:</strong> {{ photo_session.client.phone|default:"-" }}</p>
+            <p><strong>البريد الإلكتروني:</strong> {{ photo_session.client.email|default:"-" }}</p>
+        </div>
+    </div>
+
+    <div class="session-details" style="padding: 8px; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 10px;">
+        <h3 style="color: #007bff; font-size: 11pt; margin-top: 0; border-bottom: 1px solid #dee2e6; padding-bottom: 2px; margin-bottom: 3px;">تفاصيل الجلسة</h3>
+        <div class="session-details-grid" style="display: flex; flex-wrap: wrap; justify-content: space-between;">
+            {% if photo_session.package.name %}
+            <p style="width: 48%;"><strong>الباقة المختارة:</strong> {{ photo_session.package.name|default:"غير محددة" }}</p>
+            {% endif %}
+            {% if photo_session.photographer.name %}
+            <p style="width: 48%;"><strong>المصور:</strong> {{ photo_session.photographer.name|default:"غير محدد" }}</p>
+            {% endif %}
+            {% if photo_session.session_date %}
+            <p style="width: 48%;"><strong>تاريخ الجلسة:</strong> {{ photo_session.session_date|date:"Y-m-d" }}</p>
+            {% endif %}
+            {% if session_time_range %}
+            <p style="width: 48%;"><strong>توقيت الجلسة:</strong> {{ session_time_range }}</p>
+            {% endif %}
+            {% if photo_session.location %}
+            <p style="width: 48%;"><strong>الموقع:</strong> {{ photo_session.location|default:"-" }}</p>
+            {% endif %}
+            {% if photo_session.get_event_type_display %}
+            <p style="width: 48%;"><strong>نوع الحدث:</strong> {{ photo_session.get_event_type_display|default:"-" }}</p>
+            {% endif %}
+            {% if photo_session.final_delivery_date %}
+            <p style="width: 48%;"><strong>تاريخ التسليم النهائي:</strong> {{ photo_session.final_delivery_date|date:"Y-m-d"|default:"-" }}</p>
+            {% endif %}
+            {% if photo_session.get_status_display %}
+            <p style="width: 48%;"><strong>حالة الجلسة:</strong> {{ photo_session.get_status_display }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if formatted_items %}
+    <div class="items-section">
+        <h3>الخدمات والأصناف المشمولة</h3>
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>الخدمة</th>
+                    <th>الكمية</th>
+                    <th>السعر</th>
+                    <th>الإجمالي</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in formatted_items %}
+                <tr>
+                    <td>{{ item.service_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.formatted_price }}</td>
+                    <td>{{ item.formatted_total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if photo_session.payment_receipts.all %}
+        <h3 style="color: #007bff; font-size: 14pt; margin-top: 10px;">سجل الدفعات</h3>
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>رقم الإيصال</th>
+                    <th>تاريخ الدفعة</th>
+                    <th>طريقة الدفع</th>
+                    <th>المبلغ المدفوع</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for receipt in formatted_receipts %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ receipt.receipt_number }}</td>
+                    <td>{{ receipt.date_issued|date:"Y-m-d H:i" }}</td>
+                    <td>{{ receipt.payment_method_display }}</td>
+                    <td>{{ receipt.formatted_paid_amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <div class="summary-section" style="display: flex; justify-content: space-around; margin-top: 15px; padding: 8px 0; border-top: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6; font-size: 9pt;">
+        <div style="font-weight: bold; color: black;">
+            <strong>المبلغ الإجمالي:</strong> {{ formatted_total_amount }}
+        </div>
+        {% if photo_session.discount_amount > 0 %}
+        <div style="font-weight: bold; color: #dc3545;">
+            <strong>الخصم:</strong> -{{ formatted_discount_amount }}
+        </div>
+        {% endif %}
+        <div style="font-weight: bold; color: black;">
+            <strong>إجمالي المدفوع:</strong> {{ formatted_paid_amount }}
+        </div>
+        <div style="font-weight: bold; color: black;">
+            <strong>المبلغ المتبقي:</strong> {{ formatted_remaining_amount }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block notes_content %}
+    {{ photo_session.notes|default:"لا توجد ملاحظات خاصة بالجلسة." }}
+{% endblock %}

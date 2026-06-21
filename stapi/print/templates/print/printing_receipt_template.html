@@ -1,0 +1,157 @@
+{% extends "print/base_receipt_template.html" %}
+
+{% block title %}إيصال دفعة طباعة{% endblock %}
+
+{% block content %}
+    <style>
+        .section-title {
+            color: #007bff;
+            font-size: 14pt;
+            font-weight: bold;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .item-table, .payment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 10pt;
+        }
+        .item-table th, .payment-table th {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            background-color: #f8f9fa;
+            text-align: right;
+        }
+        .item-table td, .payment-table td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: right;
+        }
+        .total-row {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        .summary-section {
+            display: flex;
+            justify-content: flex-end; /* Align to the right */
+            width: 100%;
+            margin-top: 20px;
+        }
+        .summary-details {
+            width: 50%; /* Control width of summary details */
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        .summary-details div {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .summary-details div:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 11pt;
+            color: #007bff;
+        }
+        .summary-details .discount-row {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+
+    <div class="header-info">
+        <p><strong>رقم الإيصال:</strong> {{ receipt.receipt_number }}</p>
+        <p><strong>التاريخ:</strong> {{ receipt.date_issued|date:"Y-m-d H:i" }}</p>
+        <p><strong>طريقة الدفع:</strong> {{ receipt.payment_method_display }}</p>
+    </div>
+
+    {% if job_details %}
+    <div class="client-info">
+        <p><strong>العميل:</strong> {{ job_details.client.name }}</p>
+        <p><strong>هاتف:</strong> {{ job_details.client.phone }}</p>
+        <p><strong>حالة الطلب:</strong> {{ job_details.get_status_display }}</p>
+        <p><strong>تاريخ التسليم:</strong> {{ job_details.delivery_date|date:"Y-m-d" }}</p>
+    </div>
+    {% endif %}
+
+    {% if package_details %}
+        <div class="section-title">الباقة المختارة</div>
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>الباقة</th>
+                    <th>الوصف</th>
+                    <th>السعر</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ package_details.name }}</td>
+                    <td>{{ package_details.description|default:"-" }}</td>
+                    <td>{{ package_details.price }}</td>
+                </tr>
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if formatted_items %}
+        <div class="section-title">الأصناف / الخدمات</div>
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>الوصف</th>
+                    <th>الكمية</th>
+                    <th>سعر الوحدة</th>
+                    <th>الإجمالي</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in formatted_items %}
+                <tr>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.formatted_unit_price }}</td>
+                    <td>{{ item.formatted_total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <div class="summary-section">
+        <div class="summary-details">
+            <div>
+                <span>الإجمالي قبل الخصم:</span>
+                <span>{{ formatted_total_amount }}</span>
+            </div>
+            {% if formatted_discount_amount and formatted_discount_amount != "0.00" %}
+            <div class="discount-row">
+                <span>الخصم:</span>
+                <span>-{{ formatted_discount_amount }}</span>
+            </div>
+            {% endif %}
+            <div>
+                <span>المبلغ المستحق:</span>
+                <span>{{ formatted_due_amount }}</span>
+            </div>
+            <div>
+                <span>المدفوع حالياً:</span>
+                <span>{{ formatted_paid_amount }}</span>
+            </div>
+            <div>
+                <span>المبلغ المتبقي:</span>
+                <span>{{ formatted_remaining_amount }}</span>
+            </div>
+        </div>
+    </div>
+
+    {% if important_notes %}
+    <div class="footer-notes" style="margin-top: 20px; font-size: 9pt; color: #666; border-top: 1px solid #eee; padding-top: 10px;">
+        <strong>ملاحظات هامة:</strong><br>{{ important_notes|safe }}
+    </div>
+    {% endif %}
+{% endblock %}

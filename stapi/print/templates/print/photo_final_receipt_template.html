@@ -1,0 +1,134 @@
+{% extends "print/base_receipt_template.html" %}
+
+{% block title %}إيصال دفعة تصوير{% endblock %}
+
+{% block content %}
+    <style>
+        body {
+            font-size: 9pt; /* Smaller base font size for this specific template */
+        }
+        .info-section {
+            margin-bottom: 10px; /* Reduced margin */
+            padding: 8px; /* Reduced padding */
+        }
+        .info-section p {
+            font-size: 8pt; /* Smaller font for info paragraphs */
+        }
+        .items-table {
+            margin-bottom: 10px; /* Reduced margin */
+        }
+        .items-table th, .items-table td {
+            padding: 4px; /* Reduced padding for table */
+            font-size: 8pt; /* Smaller font size for table */
+        }
+        .summary-section {
+            margin-top: 10px; /* Reduced margin */
+        }
+        .summary-table td {
+            padding: 5px; /* Reduced padding */
+            font-size: 8pt; /* Reduced font size */
+        }
+        .summary-table .total-row td {
+            font-size: 10pt; /* Reduced font size */
+        }
+        h3 {
+            font-size: 11pt !important; /* Smaller heading size */
+            padding-bottom: 2px !important;
+            margin-bottom: 3px !important;
+        }
+        h2 {
+            font-size: 14pt !important; /* Smaller document title */
+            margin-bottom: 8px !important;
+        }
+        .summary-amounts-horizontal {
+            display: flex;
+            justify-content: space-around; /* Distribute space evenly */
+            align-items: center;
+            margin-top: 15px;
+            padding: 8px 0;
+            border-top: 1px solid #dee2e6;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 9pt;
+        }
+        .summary-amounts-horizontal div {
+            text-align: center;
+            padding: 0 5px;
+        }
+        .summary-amounts-horizontal .total-amount-item {
+            font-weight: bold;
+            color: black;
+        }
+        .summary-amounts-horizontal .paid-amount-item {
+            font-weight: bold;
+            color: black;
+        }
+        .summary-amounts-horizontal .remaining-amount-item {
+            font-weight: bold;
+            color: black;
+        }
+    </style>
+
+    <div class="document-title">
+        <h2>إيصال دفعة تصوير</h2>
+    </div>
+
+    <div class="info-section">
+        <div class="receipt-details">
+            <h3>تفاصيل الإيصال</h3>
+            <p><strong>رقم الإيصال:</strong> {{ receipt.receipt_number }}</p>
+            <p><strong>تاريخ الإصدار:</strong> {{ receipt.date_issued|date:"Y-m-d H:i" }}</p>
+            <p><strong>صدر عن:</strong> {{ receipt.issued_by.username|default:"غير محدد" }}</p>
+            <p><strong>طريقة الدفع:</strong> {{ receipt.get_payment_method_display }}</p>
+        </div>
+        <div class="client-info">
+            <h3>تفاصيل العميل</h3>
+            <p><strong>اسم العميل:</strong> {{ receipt.photography_session.client.name }}</p>
+            <p><strong>رقم الهاتف:</strong> {{ receipt.photography_session.client.phone|default:"-" }}</p>
+            <p><strong>مرتبط بجلسة تصوير رقم:</strong> {{ receipt.photography_session.receipt_number }}</p>
+        </div>
+    </div>
+
+    <div class="summary-amounts-horizontal">
+        <div class="total-amount-item">
+            <strong>المبلغ الكلي:</strong> {{ formatted_total_amount }}
+        </div>
+        {% if formatted_discount_amount and receipt.photography_session.discount_amount > 0 %}
+        <div class="discount-amount-item" style="color: #dc3545; font-weight: bold;">
+            <strong>الخصم:</strong> -{{ formatted_discount_amount }}
+        </div>
+        {% endif %}
+        <div class="paid-amount-item">
+            <strong>هذا المبلغ المدفوع:</strong> {{ formatted_paid_amount }}
+        </div>
+        <div class="remaining-amount-item">
+            <strong>المتبقي على الجلسة:</strong> {{ formatted_remaining_amount }}
+        </div>
+    </div>
+
+    {% if receipt.photography_session %}
+    <div style="margin-bottom: 20px; padding: 10px; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px;">
+        <h3 style="color: #007bff; border-bottom: 1px solid #dee2e6; padding-bottom: 5px; margin-bottom: 10px; margin-top: 0;">تفاصيل جلسة التصوير</h3>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between;">
+            {% if receipt.photography_session.session_date %}
+            <p style="width: 48%;"><strong>تاريخ الجلسة:</strong> {{ receipt.photography_session.session_date|date:"Y-m-d" }}</p>
+            {% endif %}
+            {% if receipt.photography_session.photographer.name %}
+            <p style="width: 48%;"><strong>المصور:</strong> {{ receipt.photography_session.photographer.name }}</p>
+            {% endif %}
+            {% if receipt.photography_session.package.name %}
+            <p style="width: 48%;"><strong>الباقة المختارة:</strong> {{ receipt.photography_session.package.name }}</p>
+            {% endif %}
+            {% if receipt.photography_session.location %}
+            <p style="width: 48%;"><strong>الموقع:</strong> {{ receipt.photography_session.location }}</p>
+            {% endif %}
+            {% if receipt.photography_session.final_gallery_link %}
+            <p style="width: 100%;"><strong>رابط المعرض النهائي:</strong> <a href="{{ receipt.photography_session.final_gallery_link }}">{{ receipt.photography_session.final_gallery_link }}</a></p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block notes_content %}
+    {{ receipt.notes|default:"لا توجد ملاحظات خاصة بهذه الدفعة." }}
+{% endblock %}

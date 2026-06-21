@@ -1,0 +1,168 @@
+{% extends "print/base_receipt_template.html" %}
+
+{% block title %}إيصال حجز جلسة تصوير{% endblock %}
+
+{% block content %}
+    <style>
+        body {
+            font-size: 9pt; /* Smaller base font size for this specific template */
+        }
+        .info-section {
+            margin-bottom: 10px; /* Reduced margin */
+            padding: 8px; /* Reduced padding */
+        }
+        .info-section p {
+            font-size: 8pt; /* Smaller font for info paragraphs */
+        }
+        .booking-details {
+            margin-bottom: 10px; /* Reduced margin */
+            padding: 8px; /* Reduced padding */
+        }
+        .booking-details p {
+            font-size: 8pt; /* Smaller font for details */
+            margin: 1px 0;
+        }
+        .items-table {
+            margin-bottom: 10px; /* Reduced margin */
+        }
+        .items-table th, .items-table td {
+            padding: 4px; /* Reduced padding for table */
+            font-size: 8pt; /* Smaller font size for table */
+        }
+        .summary-section {
+            margin-top: 10px; /* Reduced margin */
+        }
+        .summary-table td {
+            padding: 5px; /* Reduced padding */
+            font-size: 8pt; /* Reduced font size */
+        }
+        .summary-table .total-row td {
+            font-size: 10pt; /* Reduced font size */
+        }
+        h3 {
+            font-size: 11pt !important; /* Smaller heading size */
+            padding-bottom: 2px !important;
+            margin-bottom: 3px !important;
+        }
+        h2 {
+            font-size: 14pt !important; /* Smaller document title */
+            margin-bottom: 8px !important;
+        }
+        .summary-amounts-horizontal {
+            display: flex;
+            justify-content: space-around; /* Distribute space evenly */
+            align-items: center;
+            margin-top: 15px;
+            padding: 8px 0;
+            border-top: 1px solid #dee2e6;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 9pt;
+        }
+        .summary-amounts-horizontal div {
+            text-align: center;
+            padding: 0 5px;
+        }
+        .summary-amounts-horizontal .total-amount-item {
+            font-weight: bold;
+            color: #333;
+        }
+        .summary-amounts-horizontal .paid-amount-item {
+            font-weight: bold;
+            color: #333;
+        }
+        .summary-amounts-horizontal .remaining-amount-item {
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+
+    <div class="document-title">
+        <h2>إيصال حجز جلسة تصوير</h2>
+    </div>
+
+    <div class="info-section">
+        <div class="receipt-details">
+            <h3>تفاصيل الإيصال</h3>
+            <p><strong>رقم إيصال الحجز:</strong> {{ photo_session.receipt_number }}</p>
+            <p><strong>تاريخ الإصدار:</strong> {{ photo_session.created_at|date:"Y-m-d H:i" }}</p>
+            <p><strong>صدر عن:</strong> {{ photo_session.issued_by.username|default:"غير محدد" }}</p>
+        </div>
+        <div class="client-info">
+            <h3>تفاصيل العميل</h3>
+            <p><strong>اسم العميل:</strong> {{ photo_session.client.name }}</p>
+            <p><strong>رقم الهاتف:</strong> {{ photo_session.client.phone|default:"-" }}</p>
+            <p><strong>البريد الإلكتروني:</strong> {{ photo_session.client.email|default:"-" }}</p>
+        </div>
+    </div>
+
+    <div class="booking-details" style="padding: 8px; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 10px;">
+        <h3 style="color: #007bff; font-size: 11pt; margin-top: 0; border-bottom: 1px solid #dee2e6; padding-bottom: 2px; margin-bottom: 3px;">تفاصيل الحجز</h3>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between;">
+            {% if photo_session.package.name %}
+            <p style="width: 48%;"><strong>الباقة المختارة:</strong> {{ photo_session.package.name }}</p>
+            {% endif %}
+            {% if photo_session.photographer.name %}
+            <p style="width: 48%;"><strong>المصور:</strong> {{ photo_session.photographer.name }}</p>
+            {% endif %}
+            {% if photo_session.session_date %}
+            <p style="width: 48%;"><strong>تاريخ الجلسة:</strong> {{ photo_session.session_date|date:"Y-m-d" }}</p>
+            {% endif %}
+            {% if session_time_range %}
+            <p style="width: 48%;"><strong>توقيت الجلسة:</strong> {{ session_time_range }}</p>
+            {% endif %}
+            {% if photo_session.location %}
+            <p style="width: 48%;"><strong>الموقع:</strong> {{ photo_session.location }}</p>
+            {% endif %}
+            {% if photo_session.get_status_display %}
+            <p style="width: 48%;"><strong>حالة الجلسة:</strong> {{ photo_session.get_status_display }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if formatted_items %}
+    <div class="items-section">
+        <h3>الخدمات والأصناف الإضافية</h3>
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>الخدمة</th>
+                    <th>الكمية</th>
+                    <th>السعر</th>
+                    <th>الإجمالي</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in formatted_items %}
+                <tr>
+                    <td>{{ item.service_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.formatted_price }}</td>
+                    <td>{{ item.formatted_total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="summary-amounts-horizontal">
+        <div class="total-amount-item">
+            <strong>المبلغ الإجمالي:</strong> {{ formatted_total_amount }}
+        </div>
+        {% if photo_session.discount_amount > 0 %}
+        <div class="discount-amount-item" style="color: #dc3545; font-weight: bold;">
+            <strong>الخصم:</strong> -{{ formatted_discount_amount }}
+        </div>
+        {% endif %}
+        <div class="paid-amount-item">
+            <strong>المدفوع (حجز):</strong> {{ formatted_paid_amount }}
+        </div>
+        <div class="remaining-amount-item">
+            <strong>المتبقي:</strong> {{ formatted_remaining_amount }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block notes_content %}
+    {{ photo_session.agreement_notes|default:"لا توجد ملاحظات خاصة بهذا الحجز." }}
+{% endblock %}

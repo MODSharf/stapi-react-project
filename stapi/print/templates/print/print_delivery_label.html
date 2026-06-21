@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A6;
+            margin: 5mm;
+        }
+        body {
+            font-family: 'Amiri', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+            background-color: white;
+            color: #333;
+            line-height: 1.4;
+        }
+        .label-container {
+            border: 2px solid #007bff;
+            padding: 10px;
+            height: 135mm;
+            position: relative;
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+        /* الهيدر المتوازن */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #007bff;
+        }
+        .company-details {
+            width: 70%;
+            text-align: right;
+        }
+        .company-details h1 {
+            margin: 0;
+            font-size: 12pt; /* Balanced */
+            font-weight: bold;
+            color: #007bff;
+        }
+        .company-details p {
+            margin: 1px 0;
+            font-size: 9pt; /* Balanced */
+            color: #666;
+        }
+        .logo-container {
+            width: 25%;
+            text-align: left;
+        }
+        .logo {
+            max-width: 40px;
+            height: auto;
+        }
+
+        .section-title {
+            color: #007bff;
+            font-weight: bold;
+            font-size: 10pt; /* Balanced */
+            margin-bottom: 4px;
+            border-bottom: 1px solid #dee2e6;
+            display: block;
+            padding-bottom: 2px;
+        }
+        
+        .recipient-box {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin-bottom: 8px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .recipient-name {
+            font-size: 18pt; /* Balanced from 22pt */
+            font-weight: bold;
+            display: block;
+            color: #000;
+            margin-bottom: 3px;
+        }
+        .recipient-phone {
+            font-size: 14pt; /* Balanced from 16pt */
+            font-weight: bold;
+            color: #28a745;
+        }
+        .delivery-method {
+            margin-top: 5px;
+            font-size: 12pt; /* Balanced from 13pt */
+            color: #495057;
+        }
+
+        .order-summary {
+            font-size: 11pt; /* Raised from 10pt for readability */
+            margin-bottom: 8px;
+            background-color: #fff;
+            padding: 5px;
+        }
+        .order-summary p { margin: 2px 0; }
+
+        .fragile-badge {
+            background-color: #dc3545;
+            color: #fff;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14pt; /* Balanced from 16pt */
+            border-radius: 5px;
+            margin: 5px 0;
+            border: 2px dashed #fff;
+            outline: 2px solid #dc3545;
+        }
+
+        .footer-row {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .qr-section {
+            text-align: center;
+        }
+        .qr-image {
+            width: 45px;
+            height: 45px;
+            border: 1px solid #eee;
+            padding: 2px;
+        }
+        .receipt-no {
+            font-size: 8pt; /* Balanced from 7pt */
+            color: #999;
+            margin-top: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="label-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="company-details">
+                <h1>{{ company_info.NAME }}</h1>
+                <p>{{ company_info.ADDRESS }}</p>
+                <p>هاتف: {{ company_info.PHONE }}</p>
+            </div>
+            <div class="logo-container">
+                {% if logo_data_uri %}
+                    <img src="{{ logo_data_uri }}" alt="Logo" class="logo">
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Recipient -->
+        <span class="section-title">بيانات المستلم</span>
+        <div class="recipient-box">
+            <span class="recipient-name">{{ override_data.recipient_name|default:print_job.client.name }}</span>
+            <span class="recipient-phone">📱 {{ override_data.recipient_phone|default:print_job.client.phone }}</span>
+            <div class="delivery-method">
+                📍 {{ override_data.delivery_method|default:"-" }}
+            </div>
+        </div>
+
+        <!-- Content -->
+        <span class="section-title">محتوى الطرد</span>
+        <div class="order-summary">
+            <p><strong>رقم الطلب:</strong> #{{ print_job.receipt_number }}</p>
+            <p><strong>التفاصيل:</strong> 
+                {% for item in print_job.items.all %}
+                    {{ item.quantity }}x {{ item.description }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+        </div>
+
+        <!-- Fragile Option -->
+        {% if override_data.is_fragile %}
+        <div class="fragile-badge">
+             ⚠️ قابل للكسر - FRAGILE
+        </div>
+        {% endif %}
+
+        <!-- Footer & QR -->
+        <div class="footer-row">
+            <div style="font-size: 8pt; color: #aaa;">
+                شكراً لتعاملكم معنا
+            </div>
+            <div class="qr-section">
+                {% if qr_code_base64 %}
+                    <img src="data:image/png;base64,{{ qr_code_base64 }}" class="qr-image" alt="QR">
+                    <p class="receipt-no">{{ print_job.receipt_number }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
